@@ -1,0 +1,31 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap");
+
+:root {
+  --bp-bg: #06110e;
+  --bp-bg2: #091a15;
+  --bp-panel: #0d241d;
+  --bp-ink: #ecfdf5;
+  --bp-ink-dim: rgba(236, 253, 245, 0.62);
+  --bp-ink-faint: rgba(236, 253, 245, 0.32);
+  --bp-line: rgba(52, 211, 153, 0.09);
+  --bp-accent: #10b981;
+  --bp-accent-bright: #34d399;
+  --bp-accent-dim: rgba(16, 185, 129, 0.15);
+  --bp-blue: #34d399;
+  --bp-blue-dim: rgba(52, 211, 153, 0.16);
+}
+
+.font-display {
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.font-mono {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
