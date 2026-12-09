@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
 
   server: {
+    host: "0.0.0.0",
+    allowedHosts: ["react-library-frontend.onrender.com"],
+
     proxy: {
       "/api": {
         target: "http://localhost:8000",
