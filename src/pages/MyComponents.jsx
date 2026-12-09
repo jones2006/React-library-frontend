@@ -22,6 +22,7 @@ import { useNavigate } from "react-router-dom";
 import LiveComponentPreview from "../components/LiveComponentPreview";
 import "../pages/styles/theme.css";
 import Frame from "../components/Frame";
+import { ServerUrl } from "../App";
 
 // ── Copy button ──
 function CopyBtn({ text }) {
@@ -463,9 +464,12 @@ export default function MyComponentsPage() {
         setLoading(true);
         setError("");
 
-        const { data } = await axios.get("/api/component/my-components", {
-          withCredentials: true,
-        });
+        const { data } = await axios.get(
+          `${ServerUrl}/api/component/my-components`,
+          {
+            withCredentials: true,
+          },
+        );
 
         if (!cancelled) {
           setComponents(Array.isArray(data) ? data : []);
