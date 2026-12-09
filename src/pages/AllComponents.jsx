@@ -12,6 +12,7 @@ import {
   TbSearch,
   TbLayoutSidebarLeftExpand,
   TbX,
+  TbPlus,
   TbMenu2,
 } from "react-icons/tb";
 import { HiSparkles } from "react-icons/hi2";
@@ -21,6 +22,7 @@ import { useNavigate } from "react-router-dom";
 import LiveComponentPreview from "../components/LiveComponentPreview";
 import "../pages/styles/theme.css";
 import Frame from "../components/Frame";
+import * as LibraryComponents from "@jones2006/reactlibrary";
 
 // ── Copy button ──
 function CopyBtn({ text }) {
@@ -460,16 +462,17 @@ function DetailPanel({ component, onBack }) {
 }
 
 // ── Sidebar content (shared between desktop & mobile drawer) ──
+
 function SidebarContent({
   publicComponents,
   selected,
   onSelect,
   search,
   setSearch,
+  navigate,
 }) {
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Search */}
       <div
         className="px-3 py-3 border-b shrink-0"
         style={{ borderColor: "var(--bp-line)" }}
@@ -489,35 +492,34 @@ function SidebarContent({
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search..."
+            placeholder="Search components..."
             className="bg-transparent text-xs outline-none w-full font-mono"
             style={{ color: "var(--bp-ink-dim)" }}
           />
         </div>
       </div>
 
-      {/* Label */}
       <div className="px-4 pt-3 pb-1.5 shrink-0">
         <p
           className="text-[9px] font-bold tracking-[2.5px] uppercase font-mono"
           style={{ color: "var(--bp-ink-faint)" }}
         >
-          Public · {publicComponents.length}
+          NPM Library · {publicComponents.length}
         </p>
       </div>
 
-      {/* List — drawn like a catalog of published sheets */}
       <div className="flex-1 min-h-0 overflow-y-auto py-1 px-2">
         {publicComponents.length === 0 ? (
           <p
             className="text-xs text-center py-8 px-3 font-mono"
             style={{ color: "var(--bp-ink-faint)" }}
           >
-            No public components yet
+            No components found
           </p>
         ) : (
           publicComponents.map((c, i) => {
             const isActive = selected?._id === c._id;
+
             return (
               <button
                 key={c._id}
@@ -543,9 +545,11 @@ function SidebarContent({
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>
+
                 <span className="truncate font-medium text-xs flex-1">
                   {c.name}
                 </span>
+
                 {isActive && (
                   <TbChevronRight size={13} className="shrink-0 ml-1" />
                 )}
@@ -554,9 +558,62 @@ function SidebarContent({
           })
         )}
       </div>
+      <div
+        className="shrink-0 p-3 border-t"
+        style={{ borderColor: "var(--bp-line)" }}
+      >
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={() => navigate("/")}
+          className="w-full flex items-center justify-center gap-2 px-3 py-3 rounded-[4px] border border-dashed transition-all cursor-pointer"
+          style={{
+            borderColor: "rgba(74, 222, 128, 0.4)",
+            color: "#4ade80",
+            background: "rgba(74, 222, 128, 0.06)",
+          }}
+        >
+          <TbPlus size={17} />
+          <span className="text-xs font-semibold font-mono">
+            Generate Components
+          </span>
+        </motion.button>
+      </div>
     </div>
   );
 }
+
+const libraryComponents = [
+  "Button",
+  "Card",
+  "ImageCard",
+  "Navbar",
+  "ProfileCard",
+  "Carousel",
+  "Loader",
+  "AnimatedButton",
+  "Footer",
+  "AnimatedForm",
+  "DarkModeToggle",
+  "Calendar",
+  "ColorPicker",
+  "RatingCard",
+  "BreadCrumb",
+  "Spinner",
+  "Timeline",
+  "MarqueeIcons",
+  "Pagination",
+  "FileUpload",
+  "Slider",
+  "Collapsible",
+].map((name) => ({
+  _id: `library-${name}`,
+  name,
+  props: [],
+  code: `render(<${name} />)`,
+  visibility: "public",
+  source: "library",
+}));
 
 // ── MAIN PAGE ──
 export default function ComponentsPage() {
@@ -588,10 +645,9 @@ export default function ComponentsPage() {
     };
   }, [drawerOpen]);
 
-  const publicComponents = (allcomponents || [])
-    .filter((c) => c.visibility === "public")
-    .filter((c) => c.name?.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) => a.name?.localeCompare(b.name));
+  const publicComponents = libraryComponents.filter((c) =>
+    c.name.toLowerCase().includes(search.toLowerCase()),
+  );
 
   const handleSelect = (c) => {
     setSelected(c);
@@ -689,6 +745,7 @@ export default function ComponentsPage() {
             onSelect={handleSelect}
             search={search}
             setSearch={setSearch}
+            navigate={navigate}
           />
         </aside>
 
@@ -748,6 +805,7 @@ export default function ComponentsPage() {
                     onSelect={handleSelect}
                     search={search}
                     setSearch={setSearch}
+                    navigate={navigate}
                   />
                 </div>
               </motion.div>

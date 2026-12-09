@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { LiveProvider, LivePreview, LiveError } from "react-live";
 import { motion } from "motion/react";
 import { FiRefreshCw } from "react-icons/fi";
+import * as LibraryComponents from "@jones2006/reactlibrary";
 
 export default function LiveComponentPreview({ code }) {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -23,10 +24,13 @@ export default function LiveComponentPreview({ code }) {
   const match = sanitized.match(/const\s+([A-Z]\w+)/);
   const componentName = match ? match[1] : null;
 
-  const wrappedCode = componentName
-    ? `${sanitized}\n\nrender(<${componentName} />)`
-    : sanitized;
+  const hasRenderCall = /\brender\s*\(/.test(sanitized);
 
+  const wrappedCode = hasRenderCall
+    ? sanitized
+    : componentName
+      ? `${sanitized}\n\nrender(<${componentName} />)`
+      : sanitized;
   return (
     <div
       style={{
@@ -59,7 +63,14 @@ export default function LiveComponentPreview({ code }) {
       <LiveProvider
         key={refreshKey}
         code={wrappedCode}
-        scope={{ React, useState, useEffect, useRef, useCallback }}
+        scope={{
+          React,
+          useState,
+          useEffect,
+          useRef,
+          useCallback,
+          ...LibraryComponents,
+        }}
         noInline
       >
         {/* 🔥 MAIN CONTAINER */}
@@ -113,7 +124,7 @@ export default function LiveComponentPreview({ code }) {
         />
 
         {/* ⚠️ No Component */}
-        {!componentName && (
+        {!componentName && !hasRenderCall && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -126,7 +137,8 @@ export default function LiveComponentPreview({ code }) {
               fontSize: "clamp(12px, 1.5vw, 14px)",
             }}
           >
-            Preview is not available. Copy the code and paste it into your project.
+            Preview is not available. Copy the code and paste it into your
+            project.
           </motion.div>
         )}
       </LiveProvider>
