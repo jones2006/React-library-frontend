@@ -52,24 +52,34 @@ function Auth({ onClose }) {
 
   const handleGoogleLogin = async () => {
     try {
+      console.log("1. Starting Google login...");
+
       const response = await signInWithPopup(auth, provider);
-      const User = response.user;
+      console.log("2. Firebase login successful");
 
-      // Get Firebase ID Token
-      const idToken = await User.getIdToken();
+      const firebaseUser = response.user;
+      const idToken = await firebaseUser.getIdToken();
 
-      // Send token to backend
+      console.log("3. Firebase ID token received");
+      console.log("4. Sending request to:", ServerUrl);
+
       const result = await axios.post(
-        ServerUrl + "/api/auth/googlesignup",
+        `${ServerUrl}/api/auth/googlesignup`,
         { idToken },
         { withCredentials: true },
       );
 
+      console.log("5. Backend login successful:", result.status);
+
       dispatch(setUserData(result.data.user));
       onClose();
     } catch (error) {
+      console.error("Google Login Error:", error);
+      console.error("Error code:", error.code);
+      console.error("Backend response:", error.response?.data);
+      console.error("HTTP status:", error.response?.status);
+
       dispatch(setUserData(null));
-      console.log("Google Login Error:", error);
     }
   };
 
