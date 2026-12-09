@@ -14,7 +14,7 @@ import { setAllComponents, setAllUsers, setUserData } from "./redux/userSlice";
 
 import { useDispatch, useSelector } from "react-redux";
 
-export const ServerUrl = "http://localhost:8000";
+export const ServerUrl = "https://react-library-backend-8g95.onrender.com";
 
 function App() {
   const dispatch = useDispatch();
