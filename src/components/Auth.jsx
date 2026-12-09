@@ -65,7 +65,7 @@ function Auth({ onClose }) {
         { withCredentials: true },
       );
 
-      dispatch(setUserData(result.data));
+      dispatch(setUserData(result.data.user));
       onClose();
     } catch (error) {
       dispatch(setUserData(null));
