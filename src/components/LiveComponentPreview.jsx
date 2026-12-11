@@ -11,7 +11,7 @@ export default function LiveComponentPreview({ code }) {
     setRefreshKey((prev) => prev + 1);
   };
 
-  // ─── Sanitize Code ─────────────────────────────────────
+  // Sanitize Code
   let sanitized = code
     .replace(/import\s+.*?from\s+["'].*?["'];?/g, "")
     .replace(/export\s+/g, "");
@@ -31,6 +31,21 @@ export default function LiveComponentPreview({ code }) {
     : componentName
       ? `${sanitized}\n\nrender(<${componentName} />)`
       : sanitized;
+
+  // Prevent duplicate component names
+  const previewScope = {
+    React,
+    useState,
+    useEffect,
+    useRef,
+    useCallback,
+    ...LibraryComponents,
+  };
+
+  if (componentName) {
+    delete previewScope[componentName];
+  }
+
   return (
     <div
       style={{
@@ -39,7 +54,7 @@ export default function LiveComponentPreview({ code }) {
         maxWidth: "100%",
       }}
     >
-      {/* 🔄 Refresh Button */}
+      {/* Refresh Button */}
       <motion.button
         onClick={refreshPreview}
         whileTap={{ scale: 0.9, rotate: 90 }}
@@ -63,17 +78,9 @@ export default function LiveComponentPreview({ code }) {
       <LiveProvider
         key={refreshKey}
         code={wrappedCode}
-        scope={{
-          React,
-          useState,
-          useEffect,
-          useRef,
-          useCallback,
-          ...LibraryComponents,
-        }}
+        scope={previewScope}
         noInline
       >
-        {/* 🔥 MAIN CONTAINER */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -81,18 +88,12 @@ export default function LiveComponentPreview({ code }) {
           style={{
             width: "100%",
             minHeight: "300px",
-
-            // 🔥 Responsive max width
             maxWidth: "100%",
-
             border: "1px solid #1e293b",
             borderRadius: "12px",
             background: "#020617",
-
             position: "relative",
             overflow: "hidden",
-
-            // 🔥 Responsive padding
             padding: "clamp(10px, 2vw, 20px)",
           }}
         >
@@ -101,8 +102,6 @@ export default function LiveComponentPreview({ code }) {
               width: "100%",
               height: "100%",
               position: "relative",
-
-              // 🔥 Prevent overflow breaking layout
               overflow: "auto",
             }}
           >
@@ -110,7 +109,6 @@ export default function LiveComponentPreview({ code }) {
           </div>
         </motion.div>
 
-        {/* ❌ Errors */}
         <LiveError
           style={{
             marginTop: "10px",
@@ -123,7 +121,6 @@ export default function LiveComponentPreview({ code }) {
           }}
         />
 
-        {/* ⚠️ No Component */}
         {!componentName && !hasRenderCall && (
           <motion.div
             initial={{ opacity: 0 }}
